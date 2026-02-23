@@ -107,9 +107,10 @@ body {
 .bg-layer::before {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   background-image: radial-gradient(rgba(168,85,247,.08) 1px, transparent 1px);
   background-size: 36px 36px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 0%, black 20%, transparent 80%);
   mask-image: radial-gradient(ellipse 80% 80% at 50% 0%, black 20%, transparent 80%);
 }
 
@@ -251,12 +252,19 @@ body {
 }
 .ring {
   position: absolute;
-  border-radius: inherit;
   border: 1.5px solid rgba(168,85,247,.3);
   animation: ring-out 3.2s ease-out infinite;
+  pointer-events: none;
 }
-.ring-1 { inset: -14px; border-radius: 35px; }
-.ring-2 { inset: -28px; border-radius: 43px; animation-delay: 1.6s; }
+.ring-1 {
+  top: -14px; right: -14px; bottom: -14px; left: -14px;
+  border-radius: 35px;
+}
+.ring-2 {
+  top: -28px; right: -28px; bottom: -28px; left: -28px;
+  border-radius: 43px;
+  animation-delay: 1.6s;
+}
 
 .hero-icon {
   width: 148px;
@@ -287,6 +295,7 @@ body {
   font-size: 1.05rem;
   font-weight: 400;
   margin-bottom: 36px;
+  line-height: 1.65;
 }
 
 /* CTA buttons */
@@ -463,6 +472,7 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin-bottom: 12px;
+  min-width: 0;
 }
 .feat-card {
   background: var(--surface);
@@ -471,6 +481,7 @@ body {
   padding: 24px 20px;
   position: relative;
   overflow: hidden;
+  min-width: 0;
   transition: transform .28s, border-color .28s, background .28s, box-shadow .28s;
 }
 .feat-card::before {
@@ -679,18 +690,125 @@ footer a:hover { color: var(--purple-light); }
 .spacer { height: 24px; }
 
 /* =============================================
-   RESPONSIVE
+   RESPONSIVE — TOUCH DEVICES
+   Disable hover lift effects on touch (they get "stuck")
+   ============================================= */
+
+@media (hover: none) {
+  .card:hover,
+  .feat-card:hover { transform: none; box-shadow: none; background: var(--surface); border-color: var(--border); }
+  .card:hover::before,
+  .feat-card:hover::before { opacity: 0; }
+  .btn-primary:hover,
+  .btn-ghost:hover,
+  .email-btn:hover { transform: none; }
+}
+
+/* =============================================
+   RESPONSIVE — MOBILE  ≤ 600px
    ============================================= */
 
 @media (max-width: 600px) {
-  .wrap   { padding: 0 14px 72px; }
-  .hero   { padding: 52px 0 44px; }
-  .hero-icon { width: 116px; height: 116px; border-radius: 26px; }
-  .ring-1 { inset: -10px; border-radius: 30px; }
-  .ring-2 { inset: -20px; border-radius: 38px; }
-  .feat-grid { grid-template-columns: 1fr; }
-  .contact   { padding: 32px 20px; }
-  .nav-link  { font-size: .82rem; padding: 6px 11px; }
-  .hero-btns { flex-direction: column; align-items: stretch; }
-  .btn-primary, .btn-ghost { justify-content: center; }
+  /* Layout */
+  .wrap { padding: 0 14px 64px; }
+
+  /* Navbar */
+  .nav-inner { height: 54px; padding: 0 14px; }
+  .nav-brand  { font-size: .92rem; gap: 8px; }
+  .nav-brand img { width: 30px; height: 30px; border-radius: 7px; }
+  .nav-links { gap: 2px; }
+  .nav-link { font-size: .78rem; padding: 5px 10px; }
+
+  /* Hero */
+  .hero { padding: 44px 0 34px; }
+  .hero-icon-wrap { margin-bottom: 26px; }
+  .hero-icon {
+    width: 108px;
+    height: 108px;
+    border-radius: 24px;
+  }
+  /* Replace inset shorthand with explicit props for broader compat */
+  .ring-1 {
+    top: -10px; right: -10px; bottom: -10px; left: -10px;
+    border-radius: 30px;
+  }
+  .ring-2 {
+    top: -20px; right: -20px; bottom: -20px; left: -20px;
+    border-radius: 38px;
+  }
+  .hero-title  { font-size: 2.3rem; }
+  .hero-sub    { font-size: .87rem; line-height: 1.6; margin-bottom: 26px; }
+  .hero-btns   { flex-direction: column; align-items: stretch; padding: 0 4px; }
+  .btn-primary,
+  .btn-ghost   { justify-content: center; width: 100%; font-size: .9rem; padding: 13px 20px; }
+
+  /* Section headings */
+  .section-head { margin-bottom: 14px; padding-bottom: 12px; }
+  .section-head h2 { font-size: 1.1rem; }
+
+  /* Glass cards */
+  .card {
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+  .card-head { gap: 10px; margin-bottom: 10px; }
+  .cicon { width: 40px; height: 40px; border-radius: 10px; font-size: 1.1rem; }
+  .card-head h3 { font-size: .9rem; }
+  .card-body { font-size: .86rem; line-height: 1.85; }
+  .card-body ul li { padding-inline-start: 16px; }
+
+  /* Feature grid → single column */
+  .feat-grid { grid-template-columns: 1fr; gap: 10px; }
+  .feat-card { padding: 18px 16px; border-radius: 14px; }
+  .feat-icon { width: 44px; height: 44px; font-size: 1.2rem; margin-bottom: 12px; }
+  .feat-card h3 { font-size: .9rem; margin-bottom: 6px; }
+  .feat-card p  { font-size: .83rem; line-height: 1.75; }
+
+  /* FAQ */
+  .faq-item { border-radius: 12px; margin-bottom: 8px; }
+  .faq-btn { padding: 14px 16px; font-size: .87rem; }
+  .faq-chevron { width: 22px; height: 22px; font-size: .68rem; }
+  .faq-body-inner { padding: 0 16px 14px; font-size: .86rem; }
+
+  /* Contact */
+  .contact { padding: 26px 16px; border-radius: var(--r-xl); }
+  .contact h2 { font-size: 1.2rem; }
+  .contact p  { font-size: .87rem; margin-bottom: 20px; }
+
+  /* Email button — make it full-width and prevent overflow */
+  .email-btn {
+    width: 100%;
+    justify-content: center;
+    font-size: .83rem;
+    padding: 13px 12px;
+    letter-spacing: -.01em;
+    word-break: break-all;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  /* Footer */
+  footer { padding: 30px 0 0; font-size: .78rem; }
+  .footer-links { gap: 16px; }
+
+  /* Privacy */
+  .privacy-badge { font-size: .74rem; }
+}
+
+/* =============================================
+   RESPONSIVE — SMALL PHONES  ≤ 380px  (iPhone SE, older Android)
+   ============================================= */
+
+@media (max-width: 380px) {
+  .nav-brand  { font-size: .86rem; }
+  .nav-brand img { width: 26px; height: 26px; }
+  .nav-link   { font-size: .72rem; padding: 4px 8px; }
+  .hero-title { font-size: 2rem; }
+  .hero-sub   { font-size: .82rem; }
+  .section-head h2 { font-size: 1rem; }
+  .card       { padding: 14px; }
+  .cicon      { width: 36px; height: 36px; font-size: 1rem; }
+  .email-btn  { font-size: .78rem; }
 }
